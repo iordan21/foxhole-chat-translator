@@ -1,0 +1,74 @@
+# Gíria do Foxhole -> inglês "normal", aplicada ANTES de mandar para o tradutor.
+# Formato: termo = substituição   (só palavra inteira)
+# Termo em minúscula vale escrito de qualquer jeito (logi, Logi, LOGI).
+# Termo TODO EM MAIÚSCULA (até 4 letras) só vale em maiúscula: "AT" é antitanque, "at" continua "at".
+# Edite à vontade. Linha começando com # é ignorada.
+
+# --- materiais e suprimentos
+logi = logistics
+logis = logistics
+bmats = basic materials
+rmats = refined materials
+emats = explosive materials
+hemats = heavy explosive materials
+cmats = concrete materials
+msupps = maintenance supplies
+shirts = soldier supplies
+salvage = salvage
+comps = components
+fac = facility
+facs = facilities
+sp = stockpile
+ammo = ammunition
+nades = grenades
+
+# --- mapa
+hex = region
+hexes = regions
+bb = border base
+th = town hall
+sc = storm cannon
+ic = intelligence center
+fob = forward base
+pop = population
+
+# --- veículos e armas
+arty = artillery
+BT = battle tank
+HT = half-track
+AC = armored car
+AT = anti-tank
+ATR = anti-tank rifle
+MG = machine gun
+MPF = mass production factory
+cv = construction vehicle
+frig = frigate
+dd = destroyer
+sub = submarine
+gb = gunboat
+inf = infantry
+
+# --- facções e gente
+colly = colonial
+collie = colonial
+collies = colonials
+wardie = warden
+wardies = wardens
+qrf = quick reaction force
+partisan = partisan
+
+# --- conversa
+pls = please
+plz = please
+ty = thank you
+thx = thanks
+np = no problem
+afk = away
+omw = on my way
+wtf = what the hell
+idk = I don't know
+lmao = haha
+lol = haha
+rn = right now
+u = you
+ur = your

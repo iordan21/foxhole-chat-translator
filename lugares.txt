@@ -1,0 +1,1066 @@
+# Nomes do mapa do Foxhole que NÃO devem ser traduzidos.
+# Nome de duas ou mais palavras: protegido sempre (maiúscula ou minúscula, com ou sem apóstrofo).
+# Nome de uma palavra só: protegido apenas quando escrito com letra maiúscula
+# (senão 'origin' ou 'anchor' numa frase normal deixariam de ser traduzidos).
+# Gerado por lugares_api.py; pode acrescentar nomes à mão no fim.
+
+# --- regiões
+Acrithia
+Allod's Bight
+Ash Fields
+Basin Sionnach
+Callahan's Passage
+Callum's Cape
+Clahstra
+Clanshead Valley
+Deadlands
+Drowned Vale
+Endless Shore
+Farranac Coast
+Fisherman's Row
+Godcrofts
+Great March
+Gutter
+Heartlands
+Howl County
+Kalokai
+King's Cage
+Kuura Strand
+Linn of Mercy
+Loch Mór
+Lykos Isle
+Marban Hollow
+Mooring County
+Morgen's Crossing
+Nevish Line
+Oarbreaker Isles
+Olavi's Wake
+Onyx
+Origin
+Palantine Berm
+Pari Peak
+Piper's Enclave
+Reaching Trail
+Reaver's Pass
+Red River
+Sableport
+Shackled Chasm
+Speaking Woods
+Stema Landing
+Stlican Shelf
+Stonecradle
+Tempest Island
+Terminus
+The Fingers
+Tyrant Foothills
+Umbral Wildwood
+Viper Pit
+Weathered Expanse
+Westgate
+Wresta
+
+# --- apelidos de região
+Allod's
+Callahan's
+Callum's
+Clanshead
+Endless
+Farranac
+Fisherman's
+Kuura
+Lykos
+Marban
+Morgen's
+Nevish
+Oarbreaker
+Olavi's
+Palantine
+Pari
+Piper's
+Reaver's
+Stema
+Stlican
+Umbral
+Weathered
+
+# --- cidades e lugares
+18th Sideroad
+A Captain's Repose
+A Careless Net
+A New Spring
+Abandoned Ward
+Achates Hills
+Acies Overlook
+Adripio
+Adze Crossroads
+Aegocerus Fortress
+Aetherwood
+Aeyrie Bay
+Afric's Approach
+Alchimio Estate
+Allod's Children
+Allsight
+Amethyst
+Anchor
+Apollo's Landing
+Arcadia
+Argan Isle
+Argosa
+Arise
+Arkku
+Ashtown
+Aspisa
+Astero's Spear
+Astutia
+Atropos' Fate
+Austriaca Reservoir
+Austriaca River
+Autumn Pyres
+Azmar
+Baccae Ridge
+Balefire River
+Balor's Crown
+Bandolier Base
+Barreller's Way
+Barrenson
+Barronhome
+Barronshire
+Barronswall
+Barrony Ranch
+Barrony Road
+Barrowsfield
+Base Ferveret
+Base Sagitta
+Basinhome
+Bastard's Blade
+Bastard's Block
+Battered Landing
+Bay of the Ward
+Beholder's Span
+Belaying Trace
+Bewailing Fort
+Bident Crossroads
+Billhook Reach
+Binnacle Pitch
+Biting Tarn
+Black Well
+Blackburn Canal
+Blackcoat Way
+Blackguard's Wood
+Blackjack Junction
+Blackroad
+Blackthroat
+Blackwatch
+Bleary
+Bleating Plateau
+Blinding Stones
+Blissfin Beach
+Bloodcroft
+Bloody Palm Fort
+Blue Jack Rut
+Blunder Bight
+Bootnap
+Border Concourse
+Border Thicket
+Borderlane
+Brackish Point
+Bramble Field
+Breaker Town
+Breakwater
+Breath of Cetus
+Briar
+Brine Glen
+Brodytown
+Broken Zephyr
+Bronze
+Bubble Basin
+Buckler Sound
+Burnish Beach
+Cackling Strand
+Cado
+Cageroad
+Callahan's Belt
+Callahan's Boot
+Callahan's Eye
+Callahan's Gate
+Callum's Descent
+Callum's Keep
+Calmland
+Calving
+Camp Eos
+Camp Hollow
+Camp Omega
+Camp Omicron
+Camp Senti
+Camp Surista
+Camp Tau
+Camp Upsilon
+Candle Hills
+Cannonsmoke
+Cape Balderstone
+Captain's Dread
+Caragtais
+Carpal Trail
+Carrion Fields
+Castor
+Cat Step
+Cattle March
+Cavitatis
+Celes Thicket
+Cemetary Junction
+Cemetary Lane
+Ceo Highlands
+Cerberus Wake
+Chapel Access
+Chattering Prairie
+Checkpoint Bua
+Checkpoint Titim
+Cinderwick
+Cirris Valve
+Cisterna Run
+Clarity Meadow
+Clay Coffer
+Climb
+Clotho's Refuge
+Coaldrifter Stead
+Coasthill
+Cobber's Lane
+Cometa
+Concubine
+Cora Lushlands
+Coracoid Footpath
+Cormac Beach
+Cragsfield
+Cragsroad
+Cragstown
+Crater Basin
+Creeping Drought
+Crimson Thread
+Crow's Nest
+Crumbling Passage
+Crumbling Post
+Crystalfleet Inlet
+Cunning Cross
+Cursed Court
+Cuttail Station
+Cyrus
+Daihbi Point
+Dalton Meadow
+Dancing Waves
+Dankana Post
+Dannan Coast
+Deadsteps
+Dearg's Fang
+Deepfleet Valley
+Deeplaw Post
+Den of Knaves
+Den of Thieves
+Dendró Field
+Desiccated Front
+Desolation Beach
+Dexam
+Diarmaid's Plan
+Diskanttileke
+Dogbone
+Dormio
+Dredgefield
+Dryfeld
+Duelist's Scarp
+Duelling Daggers
+Duelling Kegs
+Duffy's Farm
+Dugan's Approach
+Dullahan's Crest
+Dwyersfield
+Dwyerstown
+Eapoe
+Earl Crowley
+Earl's Welcome
+East Narthex
+Eastknife
+Eastmarch
+Eidolo
+Electi
+Elksford
+Enduring Wake
+Ensiferum
+Epomisward
+Erebus Islet
+Erimos Ranch
+Eristown
+Eros Lagoon
+Escape
+Esterfal
+Eversus
+Exile
+Exorior
+Faden Point
+Fading Lights
+Fallen Crown
+Fallen Fields
+Fand's Chain
+Fated Heel
+Fateless Grove
+Featherfield
+Feirmor
+Fengari
+Fields of Badb
+Final March
+Final Step
+Finis
+Firstmarch
+Fisherman's Floe
+Fleck Crossing
+Fleecewatch
+Fleetsfall River
+Flidais' Pasture
+Flintknap
+Floria Pass
+Foreland
+Fort Barley
+Fort Blather
+Fort Duncan
+Fort Ealar
+Fort Ember
+Fort Esterwild
+Fort Fogwood
+Fort Guile
+Fort Hoarfrost
+Fort Mac Conaill
+Fort Matchwood
+Fort Providence
+Fort Red
+Fort Rictus
+Fort Rider
+Fort Viper
+Fort Windham
+Foxcatcher
+Fragment Knolls
+Frostmarch
+Fulgur Forelands
+Gallant Gough Boulevard
+Gangrenous Hollow
+Gaping Maw
+Garion Slip
+Garland
+Gibbet Fields
+Glassy Flats
+Glimmerhaven
+Gold
+Golden Concourse
+Goldenroot Ranch
+Gorgon Grove
+Grapeshot Islands
+Gravekeeper's Holdfast
+Graven Falls
+Great Warden Dam
+Greenfield Orchard
+Grief Mother
+Grisly Refuge
+Groggy Pinion
+Gulf of the Daughters
+Gunpowder Lane
+Gunslinger's Pass
+Hades Ladder
+Hallow
+Halting Valley
+Handsome Hideaway
+Hangman's Court
+Hardcaps
+Hardline
+Harpe Balliwick
+Harpy
+Harpy's Perch
+Harvester's Range
+Headsman's Villa
+Headstone
+Heart of Rites
+Heir Apparent
+Hermes Inlet
+Hermit's Rest
+Hillcrest
+Holdfast
+Holdout
+Hollowhill
+Holystone Fell
+Homesick
+Hook and Crow
+Hookhall
+Hope's Causeway
+House Roloi
+House of Lyterius
+Humidus
+Hungry Wolf
+Huntsfort
+Hush
+Huskhollow
+Ice Ranch
+Ichorus Amphitheatre
+Ikimeri
+Ilmari Bridge
+Iltaku
+Inari Base
+Initium
+Inkwell Lane
+Integrum
+Interloper's Hook
+Ire
+Iron Junction
+Iron's End
+Isawa
+Isle of Eros
+Isle of Psyche
+Itään
+Iuxta Gulf
+Jack Field
+Jackboot Creek
+Janus Field
+Jaspar Range
+Jester's Foil
+Jeweller's Bay
+Judicium
+Jumakäärme
+Kaamos Lea
+Kaantörmä
+Kardia
+Kardia Road
+Keelhaul
+Kelpie's Mane
+Kelpie's Tail
+Killian Quarter
+Kingstone
+Kirknell
+Kirkyard
+Kofteri Channel
+Kohina Base
+Kos Meadows
+Koskinla
+Kulkue
+Kuoppa
+Kuunvaara
+Lachesis' Tally
+Lake Mioira
+Lake Nerites
+Lake Severspring
+Lamplight
+Lapis Coastlands
+Lathair
+Latro Manor
+Lazuli Hills
+Leafless Whim
+Leatherback Pathway
+Legacy Pasture
+Legion Ranch
+Legion's Dawn
+Leiri Hermanni
+Leto
+Levin Row
+Liar's Haven
+Liar's League
+Liberation Point
+Liberation Street
+Liberty Hill
+Liegehearth
+Light's End
+Likainoja
+Limestone Holdfast
+Limewood Holdfast
+Linger
+Lingering Lashes
+Lion's Head Pass
+Lionsfort
+Lipsia
+Little Lamb
+Little Raakkua
+Lividus
+Loch Mor
+Lochan
+Lochan Berth
+Lockheed
+Lockheed Breakers
+Loftmire
+Loggerhead
+Longing
+Longstone
+Lookout
+Lord's Cellar
+Lord's Mouth
+Lost Airchal
+Lost Greensward
+Lost Kaivo
+Lost Orphans
+Lost Partition
+Lost Tops
+Lower Barrony Field
+Luch's Workshop
+Lughbone Dam
+Lugria
+Lumia
+Lumivyöry Hillscape
+Lye Fields
+Lyon's Wood
+Maanpää
+Mac Conaill's Pass
+MacConmara Barrows
+Macha's Keening
+Maenalius Cove
+Maiden's Veil
+Mandible Crossroads
+Manky Hills
+Mara
+Market Road
+Marrow Copse
+Martti
+Martyr's Fang
+McCarthy Fields
+Menneen
+Merciful Strait
+Mercy Meadow
+Mercy's End
+Mercy's Wail
+Mercy's Wish
+Merrow's Rest
+Milowood
+Minos
+Missing Bones
+Mistle Shrine
+Moltworth
+Moon's Copse
+Moon's Walk
+Mooring Dens
+Morrighan's Grave
+Mors Range
+Mount Blackmoth
+Mount Brimstone
+Mount Haulwind
+Mount Lynel
+Mount Mac Tire
+Mount Rell
+Mount Talio
+Mousetrap
+Mox
+Mudhole
+Mutalanko
+Mute
+Myrmidon's Stay
+Mārudia
+Naofa
+Nathair
+Necropolis
+Nereid Keep
+Nevish Trail
+Night's Regret
+Nightchurch
+Nitid Mountains
+Nomios Crossroads
+Northern Sky Hold
+Noventus Passage
+Obitum
+Obsidio Island
+Oceanwatch
+Ocelot Bridge
+Ogmaran
+Oleander Fields
+Oleander Homestead
+Omega Valley
+Onioncap
+Opallios Flight
+Oster Wall
+Ousterdown
+Outwich Ranch
+Overgrown Pasture
+Overlook Hill
+Pale Cnap
+Pan's Villa
+Pandora Compound
+Pariah
+Parkukoti
+Partisan Island
+Path of the Charmed
+Path to the Sun
+Patridia
+Peittävä Ascent
+Penance
+Penitent Inlet
+Peripti Depths
+Peripti Landing
+Perish
+Perpetua Channel
+Pig Island
+Pilgrimage
+Pitfall
+Pitkäjänne
+Plana Fada
+Plankhouse
+Pleading Wharf
+Plumage
+Pockfields
+Pollux
+Pommel Annex
+Port of Rime
+Posterus
+Primus Trames
+Princefal
+Princefal Burn
+Privateer's Bounty
+Proexí
+Progonos Watch
+Protos
+Providence Field
+Puncta
+Quietus
+Radiant Shore
+Rancher's Fast
+Ratchet
+Reaching River
+Reaver's Cove
+Red Crossing
+Reedhurst
+Reef
+Reflection
+Reliqua Lagoon
+Rell Foothills
+Remnant Acreage
+Remnant Villa
+Reprieve
+Revenant's Path
+Revenant's Walk
+Rikki Sarana
+Rime Wastes
+Rip
+Rising Calm
+Rising Loom
+Riven Downs
+Riverhill
+Riverlands
+Rolling Boulders
+Rolling Die
+Roskisranta
+Rotdust
+Rotko Camp
+Rumhold
+Rusty Anchor
+Saegio
+Saint's Crossing
+Salaoja Road
+Saltbrook Channel
+Sanctified Path
+Sanctum
+Sandalwood Beach
+Sanguine Comet
+Sauroter Livery
+Savages
+Scallyhold
+Scarlethold
+Scarp of Ambrose
+Schala Estate
+Sclera
+Scorpion
+Scouts Jest
+Scrabbling Motte
+Scrapegrace
+Scurvyshire
+Scuttletown
+Scythe
+Scáth Copse
+Scáth Passing
+Searing Blind
+Second Man
+Second Prayer
+Sentry
+Serenity's Blight
+Serpent Charm
+Sess
+Sever
+Shadeport
+Sharkfin River
+Shattered Advance
+Sickle Hill
+Sickleshire
+Silk Farms
+Silver
+Simmerset
+Simo's Run
+Singing Serpents
+Sioc Approach
+Sitaria
+Skeleton Road
+Skodio Isle
+Skull Beach
+Sleeping Choir
+Slender Cove
+Slipchain
+Slipgate Outpost
+Slumbering Meadow
+Sly Passage
+Snakehead Lake
+Snakewall
+Sointuvasalmi
+Solas Burn
+Solas Gateway
+Solas Gorge
+Sootflow
+Sop Fields
+Sotto Bank
+Soured Fields
+Sourtooth
+South March
+Southblade
+Southreach
+Spirit Watch
+Splinter Pens
+Sprite's Game
+Staccatosola
+Steely Fields
+Stem
+Stema Approach
+Stoic
+Stratos Valve
+Stray
+Strigil Croft
+Sumun Koti Spillway
+Sun's Hollow
+Sunder Beach
+Sunhaven Gateway
+Suojus
+Suosalo
+Surge Field
+Surge Gate
+Suture Lowlands
+Sweethearth
+Sweetholt
+Sweetworm
+Swordfort
+Sydänkolo
+Sykerö Bay
+Syrinx Pass
+Sídhe Fall
+Síochána Valley
+Tallowild
+Talonsfort
+Talven
+Tar Creek
+Tarsal Pathway
+Taswell Point
+Tear
+Tear Road
+Tears of Tethys
+Teichotima
+Teller Farm
+Temple Field
+Terra
+Terrapin Woods
+Tethys Base
+The Abbey Drag
+The Adamant
+The Aging Ocean
+The Ark
+The Arrow
+The Ashfort
+The Axehead
+The Bailie
+The Bait
+The Bastard Sea
+The Bastard's Channel
+The Baths
+The Bay of Artemis
+The Bell Toll
+The Bilge
+The Black Wing
+The Blade
+The Blemish
+The Bloody Bowery
+The Blue
+The Bone Haft
+The Boneyard
+The Breach
+The Brinehold
+The Brink
+The Bulwark
+The Burndocks
+The Bustle
+The Cairn
+The Cairns
+The Calamity
+The Capstan
+The Chicken Coop
+The Claim
+The Clutch
+The Coil
+The Conclave
+The Cord
+The Corpse Road
+The Crimson Gardens
+The Crossing
+The Crumbling Passage
+The Curse
+The Cut
+The Dais
+The Dark Road
+The Deckard
+The Den
+The Dirk
+The Divide
+The Dreamer's Road
+The Dredgewood
+The Dreg
+The Droll
+The Drone
+The Echo
+The Evil Eye
+The Filament
+The First Coin
+The First Rung
+The Flair
+The Foolish Maidens
+The Foreward Fathom
+The Founding Fields
+The Foundry
+The Four Pillars
+The Foxfields
+The Friars
+The Frontier
+The Fuming Pen
+The Furl
+The Gale
+The Gallows
+The Gap
+The Garth
+The Glean
+The Grave of Erastos
+The Graveyard
+The Great March
+The Great Scale
+The Gunwall
+The Heart Road
+The Heir's Knife
+The Hem
+The Hunting Grounds
+The Iris
+The Iron Passage
+The Iron Road
+The Ivory Bank
+The Ivory Sea
+The Jade Cove
+The Key
+The King
+The King's Road
+The Knight's Edge
+The Knot
+The Lady's Lake
+The Laity
+The Lance
+The Last Grove
+The Latch
+The Legion's Bounty
+The List
+The Loneliest Shore
+The Long Fast
+The Long Whine
+The Manacle
+The Midmarch
+The Mirror
+The Mound
+The North Star
+The North Wind
+The Old Captain
+The Old Jack Tar
+The Old Mourn
+The Orchard Wall
+The Other Vein
+The Outwood
+The Overland
+The Pale House
+The Parras
+The Pendant
+The Phalanx
+The Pike
+The Pippeli Stones
+The Pits
+The Plaza
+The Plough
+The Plunging
+The Prairie Bazaar
+The Pram
+The Procession
+The Reach
+The Reaching Heights
+The Reaping Fields
+The Reaping Road
+The Red River
+The Respite
+The Rime Ledge
+The Rite Road
+The River Blaise
+The River Mercy
+The River Senti
+The River Vein
+The Robin's Nest
+The Rockaway
+The Roilfort
+The Roiling Comets
+The Rollcage
+The Rousing Fields
+The Rumroad
+The Rush
+The Rust Road
+The Salt Crossing
+The Salt Farms
+The Salt March
+The Salt Trail
+The Saltcaps
+The Satyr Stone
+The Scar
+The Scrying Belt
+The Selkie Bluffs
+The Shorn Fields
+The Slithering Scales
+The Snag
+The South Wind
+The Spade
+The Spear
+The Spearhead
+The Spice Road
+The Spine
+The Spitrocks
+The Squall
+The Squeeze
+The Stand
+The Steel Road
+The Steppes
+The Stern
+The Stillness
+The Stone Plank
+The Strands
+The Stumble
+The Styx
+The Sundering
+The Swan
+The Thorax
+The Tongue
+The Treasury
+The Turncoat
+The Turtlerocks
+The Tusk
+The Vanguard
+The Vault
+The Vineroad
+The Waif
+The Wane
+The Wary Nymphae
+The Wash
+The Weathered Advance
+The Weathered Wall
+The Weathering Halls
+The Wending Tether
+The West Line
+The Whaler
+The Whetstone
+The Whispering Waves
+The White Wing
+The Whorl
+The Willow Wood
+The Wind Hills
+Therizó
+Thetus Ring
+Thimble Base
+Third Chapter
+Thornhold
+Three Siblings
+Throne of Druiminn
+Thunder Plains
+Thunder Row
+Thunderbolt
+Thunderfoot
+Thýlak
+Tine
+Titan's End
+Titancall
+Toad's Plinth
+Tomb Father
+Tomb of the First
+Torch of Demeter
+Torchwood
+Trail of the Dead
+Trammel Pool
+Transept
+Transient Valley
+Triton's Curse
+Tuatha Watchpost
+Twelve Drops
+Twin Fangs
+Twin Flames
+Twisted Mumble
+Ukkos Gulf
+Ulster Falls
+Ultimus
+Underlook
+Unruly
+Upper Barrony Field
+Upper Heartlands
+Ursa Base
+Ustio
+Vagrant Bastion
+Valta Downs
+Velia Grip
+Velian Storm
+Vendett
+Verge Wing
+Verisuisto
+Vessel
+Vex
+Vicit Bay
+Victa
+Victoria Hill
+Vinum Rillet
+Violet Fields
+Violethome
+Viperwalk
+Virebridge
+Vulpine Watch
+Warden Walk
+Warlord's Stead
+Warmonger Bay
+Waspwood
+Wasteful Calm
+Wasting Holt
+Watchful Nave
+Weary Slumber
+Weaver's Trail
+Weephome
+Wellchurch
+Western Heartlands
+Westgate Keep
+Westmarch
+Whispering Gulch
+White Chapel
+Wiccwalk
+Wiccwood
+Widow's Wail
+Widow's Web
+Wightwalk
+Windburn Landing
+Winding Bolas
+Winding Crag
+Windy Way
+Wire Road
+Wire Tail Islet
+Wisp's Warning
+Witch's Last Flight
+Wolfsbait
+Woodbind
+Woodlouse Ledge
+World Star
+World's End
+Wormskive
+Wound
+Wraith's Gate
+Wyattwick
+Wyrd Bridge
+Yaga's Leg
+Yeaning Hideaway
+Yöohja
+Zealous Approach
+Zeus' Demise
+Äidintyyni
+Ämpäri
