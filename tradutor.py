@@ -36,6 +36,12 @@ from winrt.windows.media.ocr import OcrEngine
 from winrt.windows.storage.streams import DataWriter, InMemoryRandomAccessStream
 
 import shutil
+import subprocess
+import base64
+import webbrowser
+
+VERSAO = "1.1.0"
+REPO = "iordan21/foxhole-chat-translator"
 
 EMPACOTADO = getattr(sys, "frozen", False)          # rodando como TradutorFoxhole.exe
 # Arquivos que vão junto: dentro do .exe (extraídos pelo PyInstaller) ou a pasta do projeto.
@@ -49,19 +55,57 @@ CONFIG = Path(os.environ.get("TRADUTOR_CONFIG", DADOS / "config.json"))
 CONFIG_ANTIGO = [Path(sys.executable).parent / "config.json", Path(__file__).resolve().parent / "config.json"]
 
 
-def _arquivo_editavel(nome: str) -> Path:
+def _chave_linha(linha: str, exata: bool) -> str:
+    """O que identifica uma linha: o termo antes do '=' (glossário) ou o nome (lugares)."""
+    linha = linha.strip()
+    if not linha or linha.startswith("#"):
+        return ""
+    chave = linha.split("=", 1)[0].strip() if "=" in linha else linha
+    return chave if exata else chave.lower()
+
+
+def juntar_novos(fabrica: Path, destino: Path, exata: bool) -> int:
+    """Acrescenta no arquivo do usuário as linhas de fábrica que ele ainda não tem,
+    sem tocar no que ele escreveu ou mudou."""
+    if not fabrica.exists() or not destino.exists():
+        return 0
+    tem = {_chave_linha(l, exata) for l in destino.read_text(encoding="utf-8").splitlines()}
+    novas, vistas = [], set()
+    for l in fabrica.read_text(encoding="utf-8").splitlines():
+        k = _chave_linha(l, exata)
+        if k and k not in tem and k not in vistas:
+            novas.append(l.strip())
+            vistas.add(k)
+    if novas:
+        with destino.open("a", encoding="utf-8") as f:
+            f.write(f"\n# --- novos na versão {VERSAO}\n" + "\n".join(novas) + "\n")
+    return len(novas)
+
+
+TERMOS_NOVOS = 0   # quantos termos a atualização acrescentou (aparece como aviso)
+
+
+def _arquivo_editavel(nome: str, exata: bool) -> Path:
     """No .exe: copia o arquivo de fábrica para DADOS na primeira vez e usa a cópia
-    (assim você pode editar). Rodando pelo .py: usa o da pasta do projeto."""
+    (assim você pode editar). A cada versão nova, junta os termos novos de fábrica.
+    Rodando pelo .py: usa o da pasta do projeto."""
+    global TERMOS_NOVOS
     if not EMPACOTADO:
         return PASTA / nome
     destino = DADOS / nome
+    marca = DADOS / f".versao-{nome}"
     if not destino.exists() and (PASTA / nome).exists():
         shutil.copyfile(PASTA / nome, destino)
+        marca.write_text(VERSAO, encoding="utf-8")
+    elif not marca.exists() or marca.read_text(encoding="utf-8").strip() != VERSAO:
+        # Só uma vez por versão: se você apagar um termo de propósito, ele não volta sozinho.
+        TERMOS_NOVOS += juntar_novos(PASTA / nome, destino, exata)
+        marca.write_text(VERSAO, encoding="utf-8")
     return destino
 
 
-GLOSSARIO = _arquivo_editavel("glossario.txt")
-LUGARES = _arquivo_editavel("lugares.txt")
+GLOSSARIO = _arquivo_editavel("glossario.txt", exata=True)   # "AT" e "at" são termos diferentes
+LUGARES = _arquivo_editavel("lugares.txt", exata=False)
 
 # Primeira vez com a config nova: traz a área do chat e a posição que você já tinha.
 if "TRADUTOR_CONFIG" not in os.environ and not CONFIG.exists():
@@ -219,6 +263,29 @@ def criar_ocrs() -> dict[str, OcrEngine]:
     if zh:
         motores["chines"] = zh
     return motores
+
+
+PACOTES_OCR = {"en-US": ("inglês", ("en-US", "en-GB")),
+               "ru-RU": ("russo", ("ru-RU", "ru")),
+               "zh-CN": ("chinês", ("zh-Hans-CN", "zh-CN", "zh-Hans"))}
+
+
+def pacotes_faltando() -> list[str]:
+    """Pacotes de OCR do Windows que não estão instalados (ex.: ['ru-RU', 'zh-CN'])."""
+    return [tag for tag, (_, tags) in PACOTES_OCR.items()
+            if not any(OcrEngine.is_language_supported(Language(t)) for t in tags)]
+
+
+def instalar_pacotes(tags: list[str]) -> bool:
+    """Instala os pacotes de OCR. O Windows pede permissão de Administrador (UAC).
+    Espera terminar. Devolve False se a permissão foi negada ou deu erro."""
+    comandos = "; ".join(f"Add-WindowsCapability -Online -Name 'Language.OCR~~~{t}~0.0.1.0'" for t in tags)
+    interno = base64.b64encode(comandos.encode("utf-16-le")).decode()
+    externo = ("Start-Process powershell -Verb RunAs -Wait -WindowStyle Hidden "
+               f"-ArgumentList '-NoProfile','-EncodedCommand','{interno}'")
+    r = subprocess.run(["powershell", "-NoProfile", "-Command", externo],
+                       creationflags=0x08000000, capture_output=True)  # CREATE_NO_WINDOW
+    return r.returncode == 0
 
 
 def descrever(motores: dict[str, OcrEngine]) -> str:
@@ -429,7 +496,11 @@ def traduzir(texto: str, para: str = "pt", de: str = "auto") -> tuple[str, str]:
     raise erro or RuntimeError("todos os tradutores estão fora agora")
 
 
-def traduzir_mensagem(nome: str, canal: str, msg: str, glossario) -> dict | None:
+def mesmo_idioma(a: str, b: str) -> bool:
+    return (a or "").split("-")[0].lower() == (b or "").split("-")[0].lower()
+
+
+def traduzir_mensagem(nome: str, canal: str, msg: str, glossario, para: str = "pt") -> dict | None:
     if not msg.strip():
         return None  # só um "Nome:" sem mensagem, geralmente lixo do OCR
     msg_limpa, guardados = proteger(msg)  # nomes do mapa primeiro, para o glossário não mexer neles
@@ -437,13 +508,13 @@ def traduzir_mensagem(nome: str, canal: str, msg: str, glossario) -> dict | None
         msg_limpa = padrao.sub(troca, msg_limpa)
     base = {"tipo": "msg", "nome": nome, "canal": canal, "original": msg}
     try:
-        traducao, idioma = traduzir(msg_limpa)
+        traducao, idioma = traduzir(msg_limpa, para=para)
         traducao = devolver(traducao, guardados)
     except Exception as e:
         return base | {"traducao": f"(erro ao traduzir: {e})", "idioma": "?"}
-    if idioma == "pt":
+    if mesmo_idioma(idioma, para):
         if not nome:
-            return None  # linha solta em português = aviso do próprio jogo
+            return None  # linha solta já no seu idioma = aviso do próprio jogo
         traducao = msg
     return base | {"traducao": traducao, "idioma": idioma}
 
@@ -458,6 +529,8 @@ class Leitor(threading.Thread):
         self.pausado = False
         self.vistos: list[str] = []
         self.glossario = ler_glossario()
+        self.destino = "pt"          # para qual idioma traduzir
+        self.recarregar = False      # recria os leitores de OCR (depois de instalar pacotes)
 
     def ja_vi(self, linha: str) -> bool:
         n = normalizar(linha)
@@ -480,9 +553,14 @@ class Leitor(threading.Thread):
     async def _laco(self):
         motores = criar_ocrs()
         self.saida.put(("status", descrever(motores)))
+        self.saida.put(("faltando", pacotes_faltando()))
         with mss.mss() as tela:
             while True:
                 await asyncio.sleep(INTERVALO)
+                if self.recarregar:
+                    self.recarregar = False
+                    motores = criar_ocrs()
+                    self.saida.put(("status", descrever(motores)))
                 if self.pausado or not self.area:
                     continue
                 try:
@@ -497,7 +575,7 @@ class Leitor(threading.Thread):
                     if self.ja_vi(chave):
                         continue
                     self.lembrar(chave)
-                    traduzida = traduzir_mensagem(nome, canal, msg, self.glossario)
+                    traduzida = traduzir_mensagem(nome, canal, msg, self.glossario, para=self.destino)
                     if traduzida:
                         self.saida.put(("msg", traduzida))
 
@@ -556,7 +634,25 @@ def escolher_area(raiz: tk.Tk) -> dict | None:
 
 # ---------------------------------------------------------------- janela
 
-RESPONDER = {"EN": "en", "RU": "ru", "ZH": "zh-CN"}  # idioma em que sai a sua frase
+RESPONDER = {"EN": "en", "RU": "ru", "ZH": "zh-CN", "ES": "es", "PT": "pt", "FR": "fr", "DE": "de"}  # idioma da sua frase
+# Para qual idioma o chat é traduzido.
+DESTINOS = {"Português": "pt", "English": "en", "Español": "es", "Русский": "ru", "中文": "zh-CN",
+            "Français": "fr", "Deutsch": "de", "Polski": "pl", "Українська": "uk", "Türkçe": "tr"}
+
+
+def _numero_versao(v: str) -> tuple:
+    return tuple(int(x) for x in re.findall(r"\d+", v)[:3])
+
+
+def checar_versao(fila: queue.Queue) -> None:
+    """Pergunta ao GitHub qual é a última versão. Só avisa; não baixa nada."""
+    try:
+        dados = _baixar_json(f"https://api.github.com/repos/{REPO}/releases/latest")
+        nova = dados.get("tag_name", "").lstrip("v")
+        if nova and _numero_versao(nova) > _numero_versao(VERSAO):
+            fila.put(("versao", (nova, dados.get("html_url") or f"https://github.com/{REPO}/releases")))
+    except Exception:
+        pass  # sem internet ou GitHub fora: fica quieto
 
 FUNDO = "#14161a"
 TEXTO = "#e8e8e8"
@@ -817,6 +913,11 @@ class Janela:
         self.lista.tag_configure("canal", foreground=APAGADO, font=self.fonte_peq)
         self.lista.tag_configure("orig", foreground=APAGADO, font=self.fonte_peq)
         self.lista.tag_configure("sis", foreground="#6fa8dc", font=self.fonte_sis)
+        self.lista.tag_configure("link", foreground="#8fd18f", underline=True, font=self.fonte_sis)
+        self.lista.tag_bind("link", "<Button-1>", self._abrir_link)
+        self.lista.tag_bind("link", "<Enter>", lambda e: self.lista.config(cursor="hand2"))
+        self.lista.tag_bind("link", "<Leave>", lambda e: self.lista.config(cursor="arrow"))
+        self.faltando: list[str] = []
 
         self.rodape = tk.Frame(r, bg=FUNDO)
         self.entrada = tk.Entry(self.rodape, bg="#20232a", fg=TEXTO, insertbackground=TEXTO,
@@ -839,7 +940,9 @@ class Janela:
 
         r.bind("<Escape>", lambda e: self.voltar_ao_jogo())
         self.leitor.area = self.cfg.get("area")
+        self.leitor.destino = self.cfg.get("traduzir_para", "pt")
         self.leitor.start()
+        threading.Thread(target=checar_versao, args=(self.fila,), daemon=True).start()
         self.atalhos = Atalhos(self.fila)
         self.atalhos.processos = tuple(self.cfg.get("processos_jogo", PROCESSOS_JOGO))
         self.atalhos.idioma = RESPONDER.get(self.idioma_resp.get(), "en")
@@ -859,9 +962,12 @@ class Janela:
         self.sistema("Modo discreto: só as últimas mensagens aparecem, somem sozinhas e o clique "
                      "passa através da janela. Ctrl+Alt+T abre esta janela para responder "
                      "(Enter copia e volta ao jogo, Esc volta sem enviar). Ctrl+Alt+H esconde/mostra. "
-                     "No chat do jogo: escreva em português e aperte Ctrl+Enter para enviar traduzido "
+                     "No chat do jogo: escreva no seu idioma e aperte Ctrl+Enter para enviar traduzido "
                      "(idioma do seletor EN/RU/ZH). "
                      "Arraste pela barra de cima: a janela discreta aparece no mesmo lugar e largura.")
+        if TERMOS_NOVOS:
+            self.mensagens.append({"tipo": "aviso", "hora": time.time(),
+                                   "texto": f"Atualização: {TERMOS_NOVOS} termos novos no glossário e nos lugares."})
         if self.leitor.area:
             self.discreto()
         else:
@@ -960,7 +1066,7 @@ class Janela:
             return
         try:
             destino = RESPONDER.get(self.idioma_resp.get(), "en")
-            traducao, _ = traduzir_protegido(texto, para=destino, de="pt")
+            traducao, _ = traduzir_protegido(texto, para=destino)
         except Exception as e:
             self.sistema(f"Não consegui traduzir: {e}")
             return
@@ -1006,7 +1112,61 @@ class Janela:
                 sub.add_radiobutton(label=f"{op}{sufixo}", value=op, variable=var,
                                     command=lambda c=chave, v=var: self._ajustar(c, v.get()))
             menu.add_cascade(label=titulo, menu=sub)
+        self._v_destino = tk.StringVar(value=self.cfg.get("traduzir_para", "pt"))
+        sub = tk.Menu(menu, tearoff=False, bg="#2a2e36", fg=TEXTO, selectcolor=TEXTO)
+        for nome, codigo in DESTINOS.items():
+            sub.add_radiobutton(label=nome, value=codigo, variable=self._v_destino,
+                                command=lambda: self._mudar_destino(self._v_destino.get()))
+        menu.insert_cascade(0, label="Traduzir para", menu=sub)
+        menu.add_separator()
+        menu.add_command(label="Instalar leitura (OCR) que falta...", command=self.instalar_ocr)
+        menu.add_command(label=f"Página do projeto (versão {VERSAO})",
+                         command=lambda: webbrowser.open(f"https://github.com/{REPO}"))
         return menu
+
+    def _mudar_destino(self, codigo: str):
+        self.cfg["traduzir_para"] = codigo
+        salvar_config(self.cfg)
+        self.leitor.destino = codigo
+        self.leitor.vistos.clear()  # retraduz o que está na tela no idioma novo
+        nome = next((n for n, c in DESTINOS.items() if c == codigo), codigo)
+        self.sistema(f"Traduzindo o chat para: {nome}.")
+
+    def instalar_ocr(self):
+        faltam = pacotes_faltando()
+        if not faltam:
+            self.sistema("Todos os pacotes de OCR já estão instalados (inglês, russo, chinês).")
+            return
+        nomes = ", ".join(PACOTES_OCR[t][0] for t in faltam)
+        self.sistema(f"Instalando a leitura de {nomes}. O Windows vai pedir permissão de "
+                     "Administrador; depois pode levar alguns minutos (baixa da Microsoft).")
+
+        def trabalho():
+            ok = instalar_pacotes(faltam)
+            ainda = pacotes_faltando()
+            if not ainda:
+                self.leitor.recarregar = True
+                self.fila.put(("aviso", "Pronto: leitura de " + nomes + " instalada."))
+            elif not ok:
+                self.fila.put(("aviso", "A instalação não aconteceu (permissão negada ou erro). "
+                                        "Tente de novo em ⚙ → Instalar leitura."))
+            else:
+                self.leitor.recarregar = True
+                self.fila.put(("aviso", "Ainda falta: " + ", ".join(PACOTES_OCR[t][0] for t in ainda)
+                               + ". Pode precisar reiniciar o Windows."))
+            self.fila.put(("faltando", ainda))
+
+        threading.Thread(target=trabalho, daemon=True).start()
+
+    def _abrir_link(self, evento):
+        indice = self.lista.index(f"@{evento.x},{evento.y}")
+        for m in reversed(self.mensagens):
+            if m.get("url") and m.get("texto_link"):
+                inicio = self.lista.search(m["texto_link"], "1.0", "end")
+                if inicio and self.lista.compare(inicio, "<=", indice) and \
+                        self.lista.compare(indice, "<=", f"{inicio}+{len(m['texto_link'])}c"):
+                    webbrowser.open(m["url"])
+                    return
 
     def _ajustar(self, chave: str, valor: int):
         self.cfg[chave] = valor
@@ -1039,6 +1199,9 @@ class Janela:
         t = self.lista
         if m["tipo"] in ("sis", "aviso"):
             t.insert("end", m["texto"], "sis")
+            if m.get("texto_link"):
+                t.insert("end", " ", "sis")
+                t.insert("end", m["texto_link"], "link")
         elif m["tipo"] == "eu":
             t.insert("end", "você → ", "nome")
             t.insert("end", m["traducao"])
@@ -1051,7 +1214,7 @@ class Janela:
                     t.insert("end", f" {m['canal']}", "canal")
                 t.insert("end", ": ", "nome")
             t.insert("end", m["traducao"])
-            if com_original and m["idioma"] != "pt":
+            if com_original and not mesmo_idioma(m["idioma"], self.leitor.destino):
                 t.insert("end", "\n   " + m["original"], "orig")
 
     def desenhar(self):
@@ -1121,6 +1284,21 @@ class Janela:
                 elif tipo == "aviso":
                     self.mensagens.append({"tipo": "aviso", "hora": time.time(), "texto": dado})
                     self.desenhar()
+                elif tipo == "faltando":
+                    novos = [t for t in dado if t not in self.faltando]
+                    self.faltando = list(dado)
+                    if novos:
+                        nomes = ", ".join(PACOTES_OCR[t][0] for t in dado)
+                        self.mensagens.append({"tipo": "aviso", "hora": time.time(),
+                                               "texto": f"Falta a leitura (OCR) de {nomes}: "
+                                                        "Ctrl+Alt+T → ⚙ → Instalar leitura."})
+                        self.desenhar()
+                elif tipo == "versao":
+                    nova, url = dado
+                    self.mensagens.append({"tipo": "aviso", "hora": time.time(), "url": url,
+                                           "texto": f"Versão {nova} disponível (você tem a {VERSAO}).",
+                                           "texto_link": "Baixar no GitHub"})
+                    self.desenhar()
                 elif tipo == "atalho" and dado == 1:
                     self.voltar_ao_jogo() if self.modo == "completo" else self.completo()
                 elif tipo == "atalho" and dado == 2:
@@ -1148,6 +1326,19 @@ def teste(caminho: str) -> None:
         print(f"LIDO : {msg}\nTRAD : {cab}{t['traducao']}  [{t['idioma']}]\n")
 
 
+_trava = None
+
+
+def ja_esta_aberto() -> bool:
+    """Um nome reservado no Windows: se já existe, outra cópia do tradutor está rodando
+    (duas cópias brigam pelos atalhos e o Ctrl+Enter para de funcionar)."""
+    global _trava
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateMutexW.restype = ctypes.c_void_p
+    _trava = k32.CreateMutexW(None, False, "Local\\TradutorChatFoxhole")
+    return ctypes.get_last_error() == 183  # ERROR_ALREADY_EXISTS
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--teste":
         # O .exe não tem console: aí o resultado vai para o arquivo do 3º argumento.
@@ -1157,5 +1348,9 @@ if __name__ == "__main__":
             sys.stdout.reconfigure(encoding="utf-8")
         teste(sys.argv[2])
         sys.stdout.flush()
+    elif ja_esta_aberto():
+        ctypes.windll.user32.MessageBoxW(
+            None, "O Tradutor do chat já está aberto.\n\nAperte Ctrl+Alt+T para ver a janela dele.",
+            "Tradutor do chat", 0x40)
     else:
         Janela().raiz.mainloop()

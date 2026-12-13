@@ -4,13 +4,13 @@
 
 **PT-BR** · [English below](#english)
 
-Traduz o chat do Foxhole em tempo real para português e deixa você responder em inglês, russo ou chinês sem sair do jogo.
+Traduz o chat do Foxhole em tempo real para o seu idioma (português, espanhol, inglês, russo, chinês, francês, alemão, polonês, ucraniano ou turco) e deixa você responder em outro idioma sem sair do jogo.
 
 - Lê o chat **pela tela** (OCR do Windows). Não mexe em nenhum arquivo do jogo nem na memória dele.
 - Mostra as últimas mensagens numa janelinha discreta por cima do jogo, que some sozinha e deixa o clique passar.
 - Entende a gíria do jogo (`bmats`, `shirts`, `logi`, `QRF`, `BT`, `hex`...) e **não traduz nomes do mapa** (`Endless Shore`, `Weathered Expanse`...).
 - Lê inglês, russo e chinês. Esconde os avisos do próprio jogo.
-- **Ctrl+Enter:** escreva em português na caixa de chat do jogo e aperte Ctrl+Enter: a mensagem é traduzida e enviada.
+- **Ctrl+Enter:** escreva no seu idioma na caixa de chat do jogo e aperte Ctrl+Enter: a mensagem é traduzida e enviada.
 
 > Projeto de fã, sem ligação com a Siege Camp. "Foxhole" é marca da Siege Camp.
 
@@ -18,7 +18,8 @@ Traduz o chat do Foxhole em tempo real para português e deixa você responder e
 
 1. Baixe o `TradutorFoxhole.exe` em [Releases](../../releases) e abra. Não precisa instalar nada.
    O Windows pode mostrar "O Windows protegeu o computador" porque o programa não é assinado: clique em *Mais informações* → *Executar assim mesmo*.
-2. Instale os pacotes de OCR de inglês, russo e chinês (uma vez só). Abra o **PowerShell como Administrador** e rode:
+2. Instale a leitura (OCR) de inglês, russo e chinês, uma vez só: se faltar, o programa avisa. Clique em **Ctrl+Alt+T → ⚙ → Instalar leitura (OCR) que falta** e aceite a permissão de Administrador do Windows. Leva alguns minutos.
+   Ou, num **PowerShell como Administrador**:
    ```powershell
    "en-US","ru-RU","zh-CN" | % { Add-WindowsCapability -Online -Name "Language.OCR~~~$_~0.0.1.0" }
    ```
@@ -37,13 +38,16 @@ Traduz o chat do Foxhole em tempo real para português e deixa você responder e
 | **Ctrl+Alt+H** | Esconde / mostra o tradutor |
 | **Esc** (na janela completa) | Volta para o jogo |
 
-Na janela completa: **Canais ▾** esconde canais que você não quer ver, **⚙ ▾** muda o tempo na tela, quantas mensagens aparecem e o tamanho da letra, e **EN / RU / ZH** escolhe o idioma da sua resposta.
+Na janela completa: **Canais ▾** esconde canais que você não quer ver; **⚙ ▾** escolhe **para qual idioma traduzir** o chat, o tempo na tela, quantas mensagens aparecem e o tamanho da letra; e **EN / RU / ZH / ES / PT / FR / DE** escolhe o idioma da sua resposta.
+
+O programa abre uma cópia só (uma segunda avisa e fecha) e, ao abrir, pergunta ao GitHub se tem versão nova: se tiver, mostra um aviso com o link. Ele não baixa nada sozinho.
 
 ## Leia antes de usar
 
 - **Ctrl+Enter aperta teclas por você** (Ctrl+A, Ctrl+C, Ctrl+V, Enter) dentro do jogo, como uma macro de teclado. Ele só age com o Foxhole na frente e não lê nem altera o jogo, mas **use por sua conta e risco**: não há garantia de como a Siege Camp vê automação de teclado. Se preferir zero risco, não use o Ctrl+Enter: escreva em Ctrl+Alt+T, Enter copia a tradução, e você cola no jogo.
 - **As mensagens do chat são enviadas para o Google Tradutor** (por um endereço gratuito e não oficial) para serem traduzidas. Se o Google falhar, o programa usa outro endereço do Google e depois o MyMemory. Esses serviços podem limitar ou parar a qualquer momento.
 - O OCR erra às vezes, principalmente com fonte pequena. Tradução automática também erra.
+- A interface do programa é em português.
 
 ## Ajustar
 
@@ -66,12 +70,13 @@ Para gerar o `.exe`: `montar-exe.bat` (sai em `dist\`).
 
 ## English
 
-Translates Foxhole chat in real time and lets you reply in English, Russian or Chinese without leaving the game. The interface is in Brazilian Portuguese, but the translation target can be changed in the code (`traduzir(..., para="pt")`).
+Translates Foxhole chat in real time into your language (Portuguese, Spanish, English, Russian, Chinese, French, German, Polish, Ukrainian or Turkish) and lets you reply in another language without leaving the game. The interface is in Brazilian Portuguese: press **Ctrl+Alt+T → ⚙ → Traduzir para** to pick your language, and **⚙ → Instalar leitura (OCR) que falta** to install the Windows OCR packs.
 
 - Reads the chat **from the screen** (Windows OCR). It does not touch game files or game memory.
 - Shows the latest messages in a small click-through overlay that fades out on its own.
 - Knows Foxhole slang and **does not translate map names**. Reads English, Russian and Chinese.
 - **Ctrl+Enter:** type in your language in the game's chat box and press Ctrl+Enter: the message is translated and sent.
+- Checks GitHub for a newer version on startup (notice only, no auto-download).
 
 **Before using:** Ctrl+Enter simulates key presses (Ctrl+A/C/V, Enter) in the game, like a keyboard macro. **Use at your own risk.** Chat messages are sent to Google Translate (unofficial free endpoint), with Google's second endpoint and MyMemory as fallbacks.
 
