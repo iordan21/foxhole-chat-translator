@@ -63,3 +63,23 @@ afk = afk
 brb = brb
 o7 = o7
 wtf = wtf
+
+# --- frases comuns que o Google erra
+pera = wait
+pera ai = hold on
+calma = calm down
+pode pegar = you can take it
+pode deixar = leave it to me
+foi mal = my bad
+falta gasolina = we need more fuel
+nao atira = don't shoot
+nao atirem = don't shoot
+fala ingles? = do you speak English?
+fala portugues? = do you speak Portuguese?
+tem vaga? = is there room for me?
+medico = medic!
+medico aqui = medic over here!
+pegamos a base = we took the base
+segura ai = hold on
+boa = nice
+to morto = I'm dead

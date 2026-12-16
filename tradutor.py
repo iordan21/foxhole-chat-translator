@@ -40,7 +40,7 @@ import subprocess
 import base64
 import webbrowser
 
-VERSAO = "1.1.1"
+VERSAO = "1.1.2"
 REPO = "iordan21/foxhole-chat-translator"
 
 EMPACOTADO = getattr(sys, "frozen", False)          # rodando como TradutorFoxhole.exe
@@ -53,6 +53,16 @@ DADOS.mkdir(parents=True, exist_ok=True)
 # TRADUTOR_CONFIG permite testar com outro arquivo sem mexer na sua configuração.
 CONFIG = Path(os.environ.get("TRADUTOR_CONFIG", DADOS / "config.json"))
 CONFIG_ANTIGO = [Path(sys.executable).parent / "config.json", Path(__file__).resolve().parent / "config.json"]
+
+
+def ler_texto(arquivo: Path) -> str:
+    """Lê um arquivo que você pode ter editado: aceita UTF-8 (com ou sem BOM) e o ANSI
+    do Bloco de Notas, que antes fazia o programa nem abrir."""
+    dados = arquivo.read_bytes()
+    try:
+        return dados.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return dados.decode("cp1252", errors="replace")
 
 
 def _chave_linha(linha: str, exata: bool) -> str:
@@ -69,7 +79,7 @@ def juntar_novos(fabrica: Path, destino: Path, exata: bool) -> int:
     sem tocar no que ele escreveu ou mudou."""
     if not fabrica.exists() or not destino.exists():
         return 0
-    tem = {_chave_linha(l, exata) for l in destino.read_text(encoding="utf-8").splitlines()}
+    tem = {_chave_linha(l, exata) for l in ler_texto(destino).splitlines()}
     novas, vistas = [], set()
     for l in fabrica.read_text(encoding="utf-8").splitlines():
         k = _chave_linha(l, exata)
@@ -77,8 +87,9 @@ def juntar_novos(fabrica: Path, destino: Path, exata: bool) -> int:
             novas.append(l.strip())
             vistas.add(k)
     if novas:
-        with destino.open("a", encoding="utf-8") as f:
-            f.write(f"\n# --- novos na versão {VERSAO}\n" + "\n".join(novas) + "\n")
+        # Regrava inteiro em UTF-8: acrescentar UTF-8 num arquivo ANSI misturaria os dois.
+        destino.write_text(ler_texto(destino).rstrip("\n") + f"\n\n# --- novos na versão {VERSAO}\n"
+                           + "\n".join(novas) + "\n", encoding="utf-8")
     return len(novas)
 
 
@@ -117,6 +128,7 @@ if "TRADUTOR_CONFIG" not in os.environ and not CONFIG.exists():
 
 INTERVALO = 1.2          # segundos entre uma leitura e outra
 PARECIDO = 0.86          # quão parecida uma linha precisa ser para contar como "já vista"
+RECENTE = 8              # leituras da tela em que "parecida" ainda pode ser a mesma linha lida torta
 LEMBRAR = 300            # quantas linhas antigas guardar para não traduzir de novo
 
 # Faz as coordenadas do Tk baterem com os pixels reais da tela (escala do Windows).
@@ -145,7 +157,7 @@ def ler_glossario() -> list[tuple[re.Pattern, str]]:
     regras = []
     if not GLOSSARIO.exists():
         return regras
-    for linha in GLOSSARIO.read_text(encoding="utf-8").splitlines():
+    for linha in ler_texto(GLOSSARIO).splitlines():
         linha = linha.strip()
         if not linha or linha.startswith("#") or "=" not in linha:
             continue
@@ -185,7 +197,7 @@ def ler_lugares() -> list[re.Pattern]:
     if not LUGARES.exists():
         return []
     compostos, simples = [], []
-    for linha in LUGARES.read_text(encoding="utf-8").splitlines():
+    for linha in ler_texto(LUGARES).splitlines():
         nome = linha.strip()
         if nome and not nome.startswith("#"):
             (compostos if " " in nome else simples).append(nome)
@@ -204,6 +216,13 @@ def ler_lugares() -> list[re.Pattern]:
 
 _lugares: list[re.Pattern] | None = None
 
+# Lugares do mapa que também são palavra comum em inglês. No começo da frase a maiúscula
+# não prova que é o lugar ("Climb the hill", "Escape now"), então ali eles são traduzidos.
+PALAVRA_COMUM = {"anchor", "arise", "bronze", "climb", "endless", "escape", "exile", "gold", "hush",
+                 "linger", "longing", "lookout", "mute", "perish", "reflection", "rip", "savages",
+                 "sentry", "sever", "silver", "stem", "stray", "tear", "terra", "vessel",
+                 "weathered", "wound"}
+
 
 def proteger(texto: str) -> tuple[str, list[str]]:
     """Troca os nomes do mapa por marcadores antes de traduzir."""
@@ -213,6 +232,9 @@ def proteger(texto: str) -> tuple[str, list[str]]:
     guardados: list[str] = []
 
     def guardar(m):
+        comeco = not m.string[:m.start()].strip() or m.string[:m.start()].rstrip()[-1] in ".!?"
+        if comeco and m.group(0).lower() in PALAVRA_COMUM:
+            return m.group(0)
         guardados.append(m.group(0))
         return MARCA.format(len(guardados))
 
@@ -236,7 +258,11 @@ def traduzir_protegido(texto: str, para: str = "pt", de: str = "auto") -> tuple[
 # ---------------------------------------------------------------- a sua resposta
 
 ABREVIACOES = {"vc": "você", "vcs": "vocês", "tb": "também", "tbm": "também", "pq": "porque",
-               "blz": "beleza", "vlw": "obrigado", "agr": "agora", "cade": "cadê", "hj": "hoje"}
+               "blz": "beleza", "vlw": "obrigado", "agr": "agora", "cade": "cadê", "hj": "hoje",
+               # sem acento o Google entende outra coisa ("caminhao" virava "walk")
+               "caminhao": "caminhão", "caminhoes": "caminhões", "nao": "não", "ta": "está",
+               "tao": "estão", "municao": "munição", "medico": "médico", "ingles": "inglês",
+               "ate": "até", "ja": "já", "so": "só", "la": "lá", "voce": "você"}
 _respostas: dict[str, str] | None = None
 
 
@@ -250,7 +276,7 @@ def _simplificar(texto: str) -> str:
 def ler_respostas() -> dict[str, str]:
     if not RESPOSTAS.exists():
         return {}
-    pares = (l.split("=", 1) for l in RESPOSTAS.read_text(encoding="utf-8").splitlines()
+    pares = (l.split("=", 1) for l in ler_texto(RESPOSTAS).splitlines()
              if "=" in l and not l.strip().startswith("#"))
     return {_simplificar(a): b.strip() for a, b in pares if b.strip()}
 
@@ -294,7 +320,8 @@ def criar_ocrs() -> dict[str, OcrEngine]:
     Russo e chinês só entram se o pacote de OCR deles estiver instalado."""
     motores = {}
     latino = _motor(("en-US", "en-GB")) or OcrEngine.try_create_from_user_profile_languages()
-    motores["latino"] = latino
+    if latino:
+        motores["latino"] = latino
     ru = _motor(("ru-RU", "ru"))
     if ru:
         motores["russo"] = ru
@@ -328,7 +355,7 @@ def instalar_pacotes(tags: list[str]) -> bool:
 
 
 def descrever(motores: dict[str, OcrEngine]) -> str:
-    partes = [motores["latino"].recognizer_language.language_tag]
+    partes = [motores["latino"].recognizer_language.language_tag if "latino" in motores else "sem inglês"]
     partes.append(motores["russo"].recognizer_language.language_tag if "russo" in motores else "sem russo")
     partes.append(motores["chines"].recognizer_language.language_tag if "chines" in motores else "sem chinês")
     return "OCR: " + ", ".join(partes)
@@ -401,7 +428,7 @@ async def ler_linhas(motores: dict[str, OcrEngine], img: Image.Image) -> list[tu
         for caixa, texto in lidas.get(nome, []):
             if teste(texto) and not any(_mesma_altura(caixa, c) for c, _ in escolhidas):
                 escolhidas.append((caixa, tirar_espacos_cjk(texto) if nome == "chines" else texto))
-    for caixa, texto in lidas["latino"]:
+    for caixa, texto in lidas.get("latino", []):
         if not any(_mesma_altura(caixa, c) or _mesma_altura(c, caixa) for c, _ in escolhidas):
             escolhidas.append((caixa, texto))
     escolhidas.sort(key=lambda x: x[0][0])
@@ -550,8 +577,8 @@ def traduzir_mensagem(nome: str, canal: str, msg: str, glossario, para: str = "p
         traducao, idioma = traduzir(msg_limpa, para=para)
         traducao = devolver(traducao, guardados)
     except Exception as e:
-        return base | {"traducao": f"(erro ao traduzir: {e})", "idioma": "?"}
-    if mesmo_idioma(idioma, para):
+        return base | {"traducao": f"(erro ao traduzir: {e})", "idioma": "?", "erro": True}
+    if idioma != "?" and mesmo_idioma(idioma, para):
         if not nome:
             return None  # linha solta já no seu idioma = aviso do próprio jogo
         traducao = msg
@@ -566,24 +593,62 @@ class Leitor(threading.Thread):
         self.saida = saida
         self.area: dict | None = None
         self.pausado = False
-        self.vistos: list[str] = []
+        self.vistos: list[dict] = []  # {"nome", "textos": formas já lidas, "quando"}
+        self.leitura = 0
+        self.sem_rede = False
         self.glossario = ler_glossario()
         self.destino = "pt"          # para qual idioma traduzir
         self.recarregar = False      # recria os leitores de OCR (depois de instalar pacotes)
 
-    def ja_vi(self, linha: str) -> bool:
-        n = normalizar(linha)
-        if len(n) < 2:
-            return True
-        for v in self.vistos:
-            if v == n or difflib.SequenceMatcher(None, v, n).ratio() >= PARECIDO:
+    def novas(self, mensagens: list[tuple[str, str, str]]) -> list[tuple[str, str, str]]:
+        """Das mensagens que estão na tela agora, quais ainda não foram traduzidas.
+
+        O OCR lê a mesma linha um pouco diferente a cada vez, então "parecida" precisa
+        contar como a mesma. Mas "north bridge" e "south bridge" também são parecidas.
+        O que separa os dois casos: cada linha da tela só pode ser UMA mensagem já vista.
+        Se a antiga continua na tela, a parecida que apareceu é outra."""
+        if mensagens:
+            self.leitura += 1  # com o chat fechado a contagem para
+        agora = self.leitura
+        usadas: set[int] = set()
+        faltam = []
+        for m in mensagens:                       # 1º: as iguais
+            nome, texto = normalizar(m[0]), normalizar(m[2])
+            if len(nome + texto) < 2:
+                continue
+            for v in self.vistos:
+                if id(v) not in usadas and v["nome"] == nome and texto in v["textos"]:
+                    usadas.add(id(v))
+                    v["quando"] = agora
+                    break
+            else:
+                faltam.append((m, nome, texto))
+        novas = []
+        for m, nome, texto in faltam:             # 2º: as parecidas, só com as que sobraram
+            for v in self.vistos:
+                if id(v) in usadas or agora - v["quando"] > RECENTE:
+                    continue
+                if self._parecida(nome, texto, v):
+                    usadas.add(id(v))
+                    v["quando"] = agora
+                    v["textos"] = (v["textos"] + [texto])[-8:]
+                    v["nome"] = nome or v["nome"]
+                    break
+            else:
+                novas.append(m)
+        return novas
+
+    @staticmethod
+    def _parecida(nome: str, texto: str, v: dict) -> bool:
+        a = nome + texto
+        for t in v["textos"]:
+            b = v["nome"] + t
+            if difflib.SequenceMatcher(None, b, a).ratio() >= PARECIDO or (len(a) >= 8 and a in b):
                 return True
-            if len(n) >= 8 and n in v:
-                return True  # é um pedaço de uma mensagem que já foi traduzida
         return False
 
-    def lembrar(self, linha: str) -> None:
-        self.vistos.append(normalizar(linha))
+    def lembrar(self, m: tuple[str, str, str]) -> None:
+        self.vistos.append({"nome": normalizar(m[0]), "textos": [normalizar(m[2])], "quando": self.leitura})
         del self.vistos[:-LEMBRAR]
 
     def run(self):
@@ -609,14 +674,24 @@ class Leitor(threading.Thread):
                 except Exception as e:
                     self.saida.put(("status", f"erro no OCR: {e}"))
                     continue
-                for nome, canal, msg in mensagens:
-                    chave = f"{nome}:{msg}"
-                    if self.ja_vi(chave):
-                        continue
-                    self.lembrar(chave)
-                    traduzida = traduzir_mensagem(nome, canal, msg, self.glossario, para=self.destino)
-                    if traduzida:
-                        self.saida.put(("msg", traduzida))
+                try:
+                    self._traduzir_novas(mensagens)
+                except Exception as e:  # uma mensagem estranha não pode parar o tradutor
+                    self.saida.put(("status", f"erro: {e}"))
+
+    def _traduzir_novas(self, mensagens):
+        for m in self.novas(mensagens):
+            traduzida = traduzir_mensagem(*m, self.glossario, para=self.destino)
+            if traduzida and traduzida.get("erro"):
+                # Não marca como vista: tenta de novo enquanto ela estiver na tela.
+                if not self.sem_rede:
+                    self.sem_rede = True
+                    self.saida.put(("aviso", "Sem conexão com os tradutores. Vou continuar tentando."))
+                return
+            self.sem_rede = False
+            self.lembrar(m)
+            if traduzida:
+                self.saida.put(("msg", traduzida))
 
 
 # ---------------------------------------------------------------- escolher área
@@ -817,6 +892,7 @@ def enviar_no_chat(para: str, fila: queue.Queue, origem: str = "pt") -> None:
     """Você escreveu no seu idioma na caixa de chat do jogo e apertou Ctrl+Enter:
     copia o texto, traduz, troca pelo traduzido e aperta Enter."""
     esperar_soltar(VK_CONTROL, VK_RETURN)  # senão o nosso Enter sairia como Ctrl+Enter
+    janela = user32.GetForegroundWindow()
     antes = ler_clip()
     try:
         escrever_clip("")
@@ -833,17 +909,24 @@ def enviar_no_chat(para: str, fila: queue.Queue, origem: str = "pt") -> None:
                                "Se estava, o jogo não aceita Ctrl+C: use Ctrl+Alt+T."))
             return  # não aperta Enter: melhor não enviar do que enviar errado
         traducao = traduzir_resposta(texto, para, origem)
+        if user32.GetForegroundWindow() != janela:
+            # A tradução demorou e você trocou de janela: não digita no programa errado.
+            fila.put(("aviso", f"Não enviei, você saiu do jogo antes: {traducao}"))
+            return
         if traducao != texto:
-            escrever_clip(traducao)
+            if not escrever_clip(traducao):
+                fila.put(("aviso", "Não enviei: outro programa está usando a área de transferência. Tente de novo."))
+                return
             apertar(VK_CONTROL, ord("A"))
             apertar(VK_CONTROL, ord("V"))
             time.sleep(0.05)
         apertar(VK_RETURN)
-        fila.put(("msg", {"tipo": "eu", "traducao": traducao, "original": texto}))
+        fila.put(("msg", {"tipo": "eu", "traducao": traducao, "original": texto, "enviada": True}))
     except Exception as e:
         fila.put(("aviso", f"Falhou ao enviar: {e}"))
     finally:
-        time.sleep(0.15)
+        # Com o jogo lento, devolver cedo demais faria ele colar o que VOCÊ tinha copiado.
+        time.sleep(0.6)
         escrever_clip(antes)  # devolve o que você tinha copiado antes
 
 
@@ -877,7 +960,10 @@ class Atalhos(threading.Thread):
             else:
                 # Não é o jogo: devolve o Ctrl+Enter para o programa da frente.
                 user32.UnregisterHotKey(None, ENVIAR_NO_JOGO)
-                apertar(VK_RETURN)  # o Ctrl ainda está apertado por você
+                if user32.GetAsyncKeyState(VK_CONTROL) & 0x8000:
+                    apertar(VK_RETURN)  # o Ctrl ainda está apertado por você
+                else:  # já soltou: um Enter sozinho enviaria a mensagem em alguns programas
+                    apertar(VK_CONTROL, VK_RETURN)
                 time.sleep(0.05)
                 self._registrar(ENVIAR_NO_JOGO)
 
@@ -988,10 +1074,22 @@ class Janela:
         self.idioma_resp.trace_add("write", lambda *_: setattr(
             self.atalhos, "idioma", RESPONDER.get(self.idioma_resp.get(), "en")))
         self.atalhos.start()
-        r.geometry(self.cfg.get("janela", "460x300+40+80"))
+        self.cfg["janela"] = self._dentro_da_tela(self.cfg.get("janela", ""))
+        r.geometry(self.cfg["janela"])
         r.after(150, self._iniciar)
         r.after(100, self.receber)
         r.after(1000, self.tique)
+
+    @staticmethod
+    def _dentro_da_tela(geo: str) -> str:
+        """Posição salva num monitor que não existe mais deixaria a janela invisível."""
+        padrao = "460x300+40+80"
+        m = re.fullmatch(r"(\d+)x(\d+)\+(-?\d+)\+(-?\d+)", geo)
+        if not m:
+            return padrao
+        _, _, x, y = map(int, m.groups())
+        ponto = wintypes.POINT(x + 60, y + 15)   # a barra de arrastar precisa estar visível
+        return geo if user32.MonitorFromPoint(ponto, 0) else padrao
 
     def _iniciar(self):
         self.raiz.update_idletasks()
@@ -1246,7 +1344,8 @@ class Janela:
             t.insert("end", "você → ", "nome")
             t.insert("end", m["traducao"])
             if com_original:
-                t.insert("end", "\n   " + m["original"] + "  (copiado, cole no jogo)", "orig")
+                t.insert("end", "\n   " + m["original"]
+                         + ("" if m.get("enviada") else "  (copiado, cole no jogo)"), "orig")
         else:
             if m["nome"]:
                 t.insert("end", m["nome"], "nome")
@@ -1303,12 +1402,13 @@ class Janela:
         self.status_txt.config(text="  ·  ".join(p for p in partes if p))
 
     def tique(self):
+        self.raiz.after(1000, self.tique)  # agenda antes: um erro abaixo não para o relógio
         self._atualizar_status()
         if self.modo == "discreto":
             self.desenhar()
-        self.raiz.after(1000, self.tique)
 
     def receber(self):
+        self.raiz.after(150, self.receber)  # agenda antes: um erro abaixo não para a janela
         try:
             while True:
                 tipo, dado = self.fila.get_nowait()
@@ -1347,7 +1447,6 @@ class Janela:
                         self.desenhar()
         except queue.Empty:
             pass
-        self.raiz.after(150, self.receber)
 
 
 # ---------------------------------------------------------------- teste
