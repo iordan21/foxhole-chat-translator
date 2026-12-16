@@ -40,7 +40,7 @@ import subprocess
 import base64
 import webbrowser
 
-VERSAO = "1.1.2"
+VERSAO = "1.1.3"
 REPO = "iordan21/foxhole-chat-translator"
 
 EMPACOTADO = getattr(sys, "frozen", False)          # rodando como TradutorFoxhole.exe
@@ -281,6 +281,17 @@ def ler_respostas() -> dict[str, str]:
     return {_simplificar(a): b.strip() for a, b in pares if b.strip()}
 
 
+def _tem_existe(texto: str) -> str:
+    """'tem bmats na base' saía 'has bmats on the base'. Quando o inglês vem torto assim
+    (ou vira pergunta sem você ter perguntado), troca o 'tem' por 'há', que o Google entende."""
+    if texto.rstrip().endswith("?") or not re.match(r"tem\s+(?!que\b|de\b|como\b)", texto, re.I):
+        return texto
+    ingles = traduzir_protegido(texto, para="en", de="pt")[0]
+    if re.match(r"((he|she|it)\s+)?has\b|(is|are) there\b|do(es)? ", ingles, re.I):
+        return re.sub(r"^tem\b", "há", texto, flags=re.I)
+    return texto
+
+
 def traduzir_resposta(texto: str, para: str, origem: str) -> str:
     """Traduz o que você escreveu. A origem é o seu idioma, e não 'adivinhe': em frase
     curta o Google erra ('tem' e 'sim' ele acha que são inglês e devolve sem traduzir)."""
@@ -294,6 +305,7 @@ def traduzir_resposta(texto: str, para: str, origem: str) -> str:
         if pronta:
             return pronta if mesmo_idioma(para, "en") else traduzir(pronta, para=para, de="en")[0]
         texto = re.sub(r"\w+", lambda m: ABREVIACOES.get(m.group(0).lower(), m.group(0)), texto)
+        texto = _tem_existe(texto)
     return traduzir_protegido(texto, para=para, de=origem)[0]
 
 
