@@ -53,6 +53,7 @@ O programa abre uma cópia só (uma segunda avisa e fecha) e, ao abrir, pergunta
 
 Os arquivos editáveis ficam em `%APPDATA%\TradutorFoxhole`:
 - `glossario.txt`: gíria do jogo → inglês normal (termo em MAIÚSCULA só vale em maiúscula).
+- `respostas.txt`: respostas curtas em português e como elas saem em inglês (`tem = yes, we have`).
 - `lugares.txt`: nomes do mapa que não são traduzidos. Gerado da API oficial da guerra pelo `lugares_api.py`.
 - `config.json`: área do chat, posição da janela e ajustes.
 

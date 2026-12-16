@@ -1,0 +1,65 @@
+# Respostas curtas que o tradutor erra por falta de contexto ("tem" virava "he has").
+# Só valem quando a mensagem INTEIRA é isso. Acento, maiúscula e ! . no fim não importam; o ? importa.
+# Formato: o que você escreve em português = o que sai em inglês
+# (para russo, chinês etc., o programa traduz a partir deste inglês).
+
+tem = yes, we have
+tem sim = yes, we have
+temos = yes, we have
+tem? = do you have any?
+tem nao = no, we don't have any
+nao tem = we don't have any
+nao temos = we don't have any
+sim = yes
+nao = no
+pode = yes, go ahead
+pode sim = yes, go ahead
+pode? = can I?
+posso? = can I?
+quero = yes, I want it
+vem = come here
+vem ca = come here
+vai = go
+volta = come back
+espera = wait
+cuidado = be careful
+manda = send it
+pega = take it
+para = stop
+segura = hold the position
+recua = fall back
+entra = get in
+sai = get out
+sai dai = get out of there
+sobe = get in
+atira = shoot
+bora = let's go
+to indo = I'm on my way
+cheguei = I'm here
+chegou = it arrived
+acabou = we ran out
+falta = we need more
+deu certo = it worked
+morri = I died
+cade = where is it?
+cade? = where is it?
+e ai = hey
+blz = ok
+beleza = ok
+vlw = thanks
+valeu = thanks
+obrigado = thank you
+tmj = we're in this together
+
+# siglas que passam como estão
+gg = gg
+wp = wp
+ggwp = ggwp
+gl = gl
+hf = hf
+ok = ok
+lol = lol
+afk = afk
+brb = brb
+o7 = o7
+wtf = wtf

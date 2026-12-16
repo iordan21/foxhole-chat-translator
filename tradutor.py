@@ -40,7 +40,7 @@ import subprocess
 import base64
 import webbrowser
 
-VERSAO = "1.1.0"
+VERSAO = "1.1.1"
 REPO = "iordan21/foxhole-chat-translator"
 
 EMPACOTADO = getattr(sys, "frozen", False)          # rodando como TradutorFoxhole.exe
@@ -106,6 +106,7 @@ def _arquivo_editavel(nome: str, exata: bool) -> Path:
 
 GLOSSARIO = _arquivo_editavel("glossario.txt", exata=True)   # "AT" e "at" são termos diferentes
 LUGARES = _arquivo_editavel("lugares.txt", exata=False)
+RESPOSTAS = _arquivo_editavel("respostas.txt", exata=False)  # respostas curtas em português
 
 # Primeira vez com a config nova: traz a área do chat e a posição que você já tinha.
 if "TRADUTOR_CONFIG" not in os.environ and not CONFIG.exists():
@@ -230,6 +231,44 @@ def traduzir_protegido(texto: str, para: str = "pt", de: str = "auto") -> tuple[
     protegido, guardados = proteger(texto)
     traducao, idioma = traduzir(protegido, para=para, de=de)
     return devolver(traducao, guardados), idioma
+
+
+# ---------------------------------------------------------------- a sua resposta
+
+ABREVIACOES = {"vc": "você", "vcs": "vocês", "tb": "também", "tbm": "também", "pq": "porque",
+               "blz": "beleza", "vlw": "obrigado", "agr": "agora", "cade": "cadê", "hj": "hoje"}
+_respostas: dict[str, str] | None = None
+
+
+def _simplificar(texto: str) -> str:
+    """'Não tem!' e 'nao tem' viram a mesma coisa; o '?' fica, porque muda o sentido."""
+    texto = "".join(c for c in unicodedata.normalize("NFD", texto.lower()) if not unicodedata.combining(c))
+    pergunta = texto.rstrip(" .!").endswith("?")
+    return " ".join(texto.strip(" .!?").split()) + ("?" if pergunta else "")
+
+
+def ler_respostas() -> dict[str, str]:
+    if not RESPOSTAS.exists():
+        return {}
+    pares = (l.split("=", 1) for l in RESPOSTAS.read_text(encoding="utf-8").splitlines()
+             if "=" in l and not l.strip().startswith("#"))
+    return {_simplificar(a): b.strip() for a, b in pares if b.strip()}
+
+
+def traduzir_resposta(texto: str, para: str, origem: str) -> str:
+    """Traduz o que você escreveu. A origem é o seu idioma, e não 'adivinhe': em frase
+    curta o Google erra ('tem' e 'sim' ele acha que são inglês e devolve sem traduzir)."""
+    global _respostas
+    if mesmo_idioma(origem, para):
+        return traduzir_protegido(texto, para=para)[0]
+    if mesmo_idioma(origem, "pt"):
+        if _respostas is None:
+            _respostas = ler_respostas()
+        pronta = _respostas.get(_simplificar(texto))
+        if pronta:
+            return pronta if mesmo_idioma(para, "en") else traduzir(pronta, para=para, de="en")[0]
+        texto = re.sub(r"\w+", lambda m: ABREVIACOES.get(m.group(0).lower(), m.group(0)), texto)
+    return traduzir_protegido(texto, para=para, de=origem)[0]
 
 
 # ---------------------------------------------------------------- OCR
@@ -774,8 +813,8 @@ def processo_da_frente() -> str:
         kernel32.CloseHandle(h)
 
 
-def enviar_no_chat(para: str, fila: queue.Queue) -> None:
-    """Você escreveu em português na caixa de chat do jogo e apertou Ctrl+Enter:
+def enviar_no_chat(para: str, fila: queue.Queue, origem: str = "pt") -> None:
+    """Você escreveu no seu idioma na caixa de chat do jogo e apertou Ctrl+Enter:
     copia o texto, traduz, troca pelo traduzido e aperta Enter."""
     esperar_soltar(VK_CONTROL, VK_RETURN)  # senão o nosso Enter sairia como Ctrl+Enter
     antes = ler_clip()
@@ -793,14 +832,12 @@ def enviar_no_chat(para: str, fila: queue.Queue) -> None:
             fila.put(("aviso", "Não consegui copiar o texto do chat. A caixa do chat estava aberta? "
                                "Se estava, o jogo não aceita Ctrl+C: use Ctrl+Alt+T."))
             return  # não aperta Enter: melhor não enviar do que enviar errado
-        traducao, idioma = traduzir_protegido(texto, para=para)
-        if idioma.split("-")[0] != para.split("-")[0]:
+        traducao = traduzir_resposta(texto, para, origem)
+        if traducao != texto:
             escrever_clip(traducao)
             apertar(VK_CONTROL, ord("A"))
             apertar(VK_CONTROL, ord("V"))
             time.sleep(0.05)
-        else:
-            traducao = texto  # já estava no idioma de destino, manda como está
         apertar(VK_RETURN)
         fila.put(("msg", {"tipo": "eu", "traducao": traducao, "original": texto}))
     except Exception as e:
@@ -817,6 +854,7 @@ class Atalhos(threading.Thread):
         super().__init__(daemon=True)
         self.fila = fila
         self.idioma = "en"                  # para onde vai a sua frase
+        self.origem = "pt"                  # o idioma em que você escreve
         self.processos = PROCESSOS_JOGO
 
     def _registrar(self, id_: int) -> bool:
@@ -835,7 +873,7 @@ class Atalhos(threading.Thread):
             if id_ != ENVIAR_NO_JOGO:
                 self.fila.put(("atalho", id_))
             elif processo_da_frente() in self.processos:
-                enviar_no_chat(self.idioma, self.fila)
+                enviar_no_chat(self.idioma, self.fila, self.origem)
             else:
                 # Não é o jogo: devolve o Ctrl+Enter para o programa da frente.
                 user32.UnregisterHotKey(None, ENVIAR_NO_JOGO)
@@ -946,6 +984,7 @@ class Janela:
         self.atalhos = Atalhos(self.fila)
         self.atalhos.processos = tuple(self.cfg.get("processos_jogo", PROCESSOS_JOGO))
         self.atalhos.idioma = RESPONDER.get(self.idioma_resp.get(), "en")
+        self.atalhos.origem = self.leitor.destino  # você escreve no idioma em que lê
         self.idioma_resp.trace_add("write", lambda *_: setattr(
             self.atalhos, "idioma", RESPONDER.get(self.idioma_resp.get(), "en")))
         self.atalhos.start()
@@ -1066,7 +1105,7 @@ class Janela:
             return
         try:
             destino = RESPONDER.get(self.idioma_resp.get(), "en")
-            traducao, _ = traduzir_protegido(texto, para=destino)
+            traducao = traduzir_resposta(texto, destino, self.leitor.destino)
         except Exception as e:
             self.sistema(f"Não consegui traduzir: {e}")
             return
@@ -1128,6 +1167,7 @@ class Janela:
         self.cfg["traduzir_para"] = codigo
         salvar_config(self.cfg)
         self.leitor.destino = codigo
+        self.atalhos.origem = codigo
         self.leitor.vistos.clear()  # retraduz o que está na tela no idioma novo
         nome = next((n for n, c in DESTINOS.items() if c == codigo), codigo)
         self.sistema(f"Traduzindo o chat para: {nome}.")
